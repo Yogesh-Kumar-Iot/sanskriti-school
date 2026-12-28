@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Monitoring System – Sanskriti School</title>
+<style>
+:root{--navy:#172D45;--orange:#F28C28;--ink:#252B35;--muted:#647184;--line:#dfe5ec;--bg:#F5F7FA;--green:#16805a;--red:#c23b4c;--amber:#a5610a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(170deg,var(--navy),#0f2033);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;gap:12px;align-items:center;line-height:1.3}.logo{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;overflow:hidden;flex:none}.logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.brand small{display:block;color:#b8c6d8;font-size:12px}
+.tabs{display:flex;flex-direction:column;gap:6px}
+button,.back{border:0;border-radius:10px;padding:10px 16px;font:600 14px/1.4 inherit;font-family:inherit;cursor:pointer;background:var(--navy);color:#fff;transition:.2s;text-decoration:none}
+button:hover,.back:hover{transform:translateY(-2px);box-shadow:0 8px 16px #172d4530}
+button:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.tab{background:none;color:#c9d4e3;text-align:left;border-left:4px solid transparent;padding:12px 14px}.tab.active{background:#ffffff17;color:#fff;border-left-color:var(--orange)}
+.back{margin-top:auto;background:#ffffff14;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:22px}h1{margin:0;color:var(--navy);font:700 27px/1.2 "Trebuchet MS","Segoe UI",sans-serif}
+.actions,.status{display:flex;gap:8px;flex-wrap:wrap}
+.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}.primary{background:var(--orange);color:var(--navy)}.danger{background:#fdecee;color:var(--red)}
+main{padding:28px;width:100%;max-width:1180px;margin:auto}
+.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #172d450d}
+.panel>strong,.row-end strong{color:var(--navy);font-size:17px}
+.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}label{font-size:13px;font-weight:600;color:var(--muted)}
+input,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fbfcfd;color:var(--ink)}input:focus,select:focus{outline:0;border-color:var(--orange);box-shadow:0 0 0 4px #f28c2830}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}.stat{margin:0;padding:16px;position:relative;overflow:hidden;border-top:4px solid var(--c,var(--navy))}.stat strong{display:block;font-size:32px;color:var(--c,var(--navy))}.stat small{color:var(--muted);font-weight:600}.stat::after{content:attr(data-i);position:absolute;right:10px;bottom:6px;font-size:30px;opacity:.25}
+.meter{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 16px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--orange));transition:width .6s}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--muted);background:var(--bg)}tbody tr:hover{background:#fff8f0}
+.who::before{content:attr(data-a);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;margin-right:10px}
+.sub{display:block;color:var(--muted);font-size:12px;margin-left:47px}
+.status button{background:var(--bg);color:var(--muted);border-radius:30px}.status .selected{color:#fff;animation:pop .3s}.status .present.selected{background:var(--green)}.status .absent.selected{background:var(--red)}.status .late.selected{background:var(--amber)}
+.row-end,.topic-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.row-end{margin-bottom:14px}.hint{font-size:13px;color:var(--muted)}.pill{font-size:12px;background:#fdebd8;color:var(--navy);border-radius:20px;padding:5px 12px;font-weight:600}
+.student-grid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}.topic-list{display:grid;gap:10px}.topic-item{padding:13px 16px;border-left:4px solid var(--orange);background:var(--bg);border-radius:10px}.topic-item strong,.topic-item small{display:block}
+.empty{text-align:center;color:var(--muted);padding:30px}.hidden{display:none!important}
+.view{animation:in .35s}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,150px);visibility:hidden;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;transition:.35s;z-index:9}#toast.show{transform:translate(-50%,0);visibility:visible}#toast button{background:var(--orange);color:var(--navy)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}@keyframes pop{50%{transform:scale(1.12)}}
+@media(max-width:1000px){body{display:block}aside{height:auto;z-index:5;padding:12px;gap:10px}.tabs{flex-direction:row;overflow-x:auto}.tab{white-space:nowrap;border:0;border-bottom:3px solid transparent}.tab.active{border-bottom-color:var(--orange)}.back{position:absolute;right:12px;top:14px;margin:0;padding:7px 12px}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){main{padding:16px 12px}.panel{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.student-grid{grid-template-columns:1fr 1fr}.student-grid .wide{grid-column:1/-1}.table-wrap{overflow-x:auto}.cards thead{display:none}.cards table,.cards tbody,.cards tr,.cards td{display:block}.cards td{border:0;padding:6px 0}.cards td:first-child{display:none}.cards tr{border-bottom:1px solid var(--line);padding:8px 0}.status button{flex:1;padding:9px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><div class="logo"><img src="assets/logo/school-logo.webp" alt="School logo" onerror="this.replaceWith('🏫')"></div><div><strong>Sanskriti School</strong><small>Robotics & Skill Lab</small></div></div>
+ <nav class="tabs">
+  <button class="tab active" data-tab="attendance">✅ Attendance</button>
+  <button class="tab" data-tab="students">🎓 Students</button>
+  <button class="tab" data-tab="topics">📚 Class topics</button>
+  <button class="tab" data-tab="reports">📊 Reports</button>
+ </nav>
+ <a class="back" href="index.html">← Website</a>
+</aside>
+<main>
+ <div class="top">
+  <div><h1>Student Monitoring System</h1><div class="hint">Students, daily attendance and class topics for Grades 1 to 10</div></div>
+  <div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+ </div>
+ <section id="attendance" class="view">
+  <div class="panel"><div class="toolbar">
+   <div class="field"><label for="attGrade">Grade</label><select id="attGrade"></select></div>
+   <div class="field"><label for="attDate">Attendance date</label><input type="date" id="attDate"></div>
+   <div class="field"><label for="quickMark">Quick mark</label><select id="quickMark"><option value="">Choose status…</option><option value="present">Mark all present</option><option value="absent">Mark all absent</option></select></div>
+  </div></div>
+  <div class="stats">
+   <div class="stat" data-i="👥"><small>Total students</small><strong id="totalCount">0</strong></div>
+   <div class="stat" data-i="✅" style="--c:var(--green)"><small>Present</small><strong id="presentCount">0</strong></div>
+   <div class="stat" data-i="❌" style="--c:var(--red)"><small>Absent</small><strong id="absentCount">0</strong></div>
+   <div class="stat" data-i="⏰" style="--c:var(--amber)"><small>Late</small><strong id="lateCount">0</strong></div>
+   <div class="stat" data-i="❔"><small>Not marked</small><strong id="unmarkedCount">0</strong></div>
+  </div>
+  <div class="panel">
+   <div class="row-end"><div><strong id="attendanceHeading">Attendance</strong><div class="hint">Choose Present, Absent or Late for each student.</div></div><span class="pill">Saved automatically</span></div>
+   <div class="hint" id="progressText"></div><div class="meter"><i id="progressBar"></i></div>
+   <input id="attSearch" placeholder="Search a student by name or roll number" aria-label="Search student">
+   <div class="table-wrap cards"><table><thead><tr><th>#</th><th>Student name</th><th>Attendance status</th></tr></thead><tbody id="attendanceRows"></tbody></table></div>
+   <div id="attendanceEmpty" class="empty hidden">No students in this grade yet. Add students in the Students tab.</div>
+  </div>
+  <div class="panel">
+   <strong>Topic taught in this class</strong>
+   <p class="hint">Save the topic for the selected grade and date. You can add more than one topic.</p>
+   <div class="toolbar"><div class="field"><label for="topicInput">Topic or lesson</label><input id="topicInput" placeholder="Example: Introduction to robotics"></div><button class="primary" id="saveTopicBtn">Save topic</button></div>
+   <div id="dateTopics" class="topic-list" style="margin-top:12px"></div>
+  </div>
+ </section>
+ <section id="students" class="view hidden">
+  <div class="panel">
+   <div class="row-end"><div><strong>Student register</strong><div class="hint">Add each student once. Their record stays until you delete it.</div></div><span class="pill" id="studentTotal"></span></div>
+   <div class="student-grid">
+    <div class="field wide"><label for="studentName">Student full name</label><input id="studentName" placeholder="Enter student name"></div>
+    <div class="field"><label for="studentGrade">Grade</label><select id="studentGrade"></select></div>
+    <div class="field"><label for="studentRoll">Roll number (optional)</label><input id="studentRoll" placeholder="e.g. 12"></div>
+    <button class="primary" id="addStudentBtn">Add student</button>
+   </div>
+  </div>
+  <div class="panel"><div class="toolbar"><div class="field"><label for="studentFilter">Filter by grade</label><select id="studentFilter"></select></div><div class="field"><label for="studentSearch">Search student</label><input id="studentSearch" placeholder="Name or roll number"></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Student</th><th>Grade</th><th>Roll number</th><th>Action</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+   <div id="studentEmpty" class="empty hidden">No students found.</div>
+  </div>
+ </section>
+ <section id="topics" class="view hidden">
+  <div class="panel"><strong>Class topic history</strong><p class="hint">Review what you taught on previous dates.</p>
+   <div class="field"><label for="topicGradeFilter">Grade</label><select id="topicGradeFilter"></select></div>
+   <div id="allTopics" class="topic-list" style="margin-top:16px"></div>
+   <div id="topicsEmpty" class="empty hidden">No topics saved yet.</div>
+  </div>
+ </section>
+ <section id="reports" class="view hidden">
+  <div class="panel"><strong>Attendance report</strong><p class="hint">Choose a grade and month to see totals for each student. Late counts as half.</p>
+   <div class="toolbar"><div class="field"><label for="reportGrade">Grade</label><select id="reportGrade"></select></div><div class="field"><label for="reportMonth">Month</label><input type="month" id="reportMonth"></div><button id="refreshReport">Show report</button><button class="primary" id="csvBtn">Download for Excel</button></div>
+   <div class="table-wrap"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Attendance %</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+   <div id="reportEmpty" class="empty">No students in this grade yet.</div>
+  </div>
+ </section>
+ <p class="hint" style="text-align:center">Data is saved only in this browser on this device. Export a backup regularly.</p>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const KEY='teacherAttendanceManager_v1';
+const $=id=>document.getElementById(id);
+const grades=Array.from({length:10},(_,i)=>`Grade ${i+1}`);
+const fresh=()=>({students:[],attendance:{},topics:[]});
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){try{localStorage.setItem(KEY+'_damaged',localStorage.getItem(KEY))}catch(_){}return fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Data could not be saved. Export a backup now.')}}
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+const newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const key=(g,d)=>`${g}|${d}`;
+const studentsFor=g=>db.students.filter(s=>s.grade===g).sort((a,b)=>a.name.localeCompare(b.name));
+const who=s=>`<strong class="who" data-a="${esc([...s.name][0].toUpperCase())}">${esc(s.name)}</strong>`;
+['attGrade','studentGrade','studentFilter','topicGradeFilter','reportGrade'].forEach(id=>$(id).innerHTML=(id==='studentFilter'?'<option value="all">All grades</option>':'')+grades.map(g=>`<option>${g}</option>`).join(''));
+attDate.value=today();reportMonth.value=today().slice(0,7);
+
+function renderAttendance(){
+ const g=attGrade.value,k=key(g,attDate.value),list=studentsFor(g),rec=db.attendance[k]||{};
+ attendanceHeading.textContent=`${g} attendance, ${attDate.value}`;
+ attendanceEmpty.classList.toggle('hidden',list.length>0);
+ attendanceRows.innerHTML=list.map((s,i)=>`<tr><td>${i+1}</td><td>${who(s)}${s.roll?`<span class="sub">Roll: ${esc(s.roll)}</span>`:''}</td><td><div class="status">${['present','absent','late'].map(x=>`<button class="${x} ${rec[s.id]===x?'selected':''}" data-id="${esc(s.id)}" data-status="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></td></tr>`).join('');
+ attendanceRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{db.attendance[k]??={};db.attendance[k][b.dataset.id]=b.dataset.status;save();renderAttendance()});
+ const vals=list.map(s=>rec[s.id]||''),count=v=>vals.filter(x=>x===v).length,done=list.length-count('');
+ totalCount.textContent=list.length;presentCount.textContent=count('present');absentCount.textContent=count('absent');lateCount.textContent=count('late');unmarkedCount.textContent=count('');
+ progressBar.style.width=(list.length?done/list.length*100:0)+'%';progressText.textContent=`${done} of ${list.length} students marked`;
+ filterRows();renderDateTopics();
+}
+function filterRows(){const q=attSearch.value.trim().toLowerCase();[...attendanceRows.rows].forEach(r=>r.classList.toggle('hidden',!r.cells[1].textContent.toLowerCase().includes(q)))}
+function topicList(el,list){
+ el.innerHTML=list.map(t=>`<div class="topic-item"><div><strong>${esc(t.text)}</strong><small>${esc(t.date)}, ${esc(t.grade)}</small></div><button class="danger" data-topic="${esc(t.id)}">Delete</button></div>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{db.topics=db.topics.filter(t=>t.id!==b.dataset.topic);save();renderTopics();renderDateTopics()});
+}
+function renderDateTopics(){const list=db.topics.filter(t=>t.grade===attGrade.value&&t.date===attDate.value);topicList(dateTopics,list);if(!list.length)dateTopics.innerHTML='<div class="hint">No topic saved for this class and date yet.</div>'}
+function renderTopics(){const list=db.topics.filter(t=>t.grade===topicGradeFilter.value).sort((a,b)=>b.date.localeCompare(a.date));topicList(allTopics,list);topicsEmpty.classList.toggle('hidden',list.length>0)}
+function renderStudents(){
+ const f=studentFilter.value,q=studentSearch.value.trim().toLowerCase();
+ const list=db.students.filter(s=>(f==='all'||s.grade===f)&&`${s.name} ${s.roll}`.toLowerCase().includes(q));
+ studentRows.innerHTML=list.map(s=>`<tr><td>${who(s)}</td><td>${esc(s.grade)}</td><td>${esc(s.roll||'—')}</td><td><button class="danger" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('');
+ studentEmpty.classList.toggle('hidden',list.length>0);studentTotal.textContent=`${db.students.length} students`;
+ studentRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=db.students.find(x=>x.id===b.dataset.delete);if(!confirm(`Delete ${s.name}? Their attendance history will also be removed.`))return;db.students=db.students.filter(x=>x.id!==s.id);Object.values(db.attendance).forEach(r=>delete r[s.id]);save();renderAll()});
+}
+function renderReport(){
+ const g=reportGrade.value,m=reportMonth.value,list=m?studentsFor(g):[];
+ reportRows.innerHTML=list.map(s=>{const c={present:0,absent:0,late:0};Object.entries(db.attendance).forEach(([k,r])=>{const [kg,d]=k.split('|');if(kg===g&&d.startsWith(m)&&r[s.id])c[r[s.id]]++});const total=c.present+c.absent+c.late,p=total?Math.round((c.present+c.late*.5)/total*100):0;return `<tr><td>${esc(s.name)}</td><td>${c.present}</td><td>${c.absent}</td><td>${c.late}</td><td>${total?p+`%<div class="meter"><i style="width:${p}%"></i></div>`:'—'}</td></tr>`}).join('');
+ reportEmpty.classList.toggle('hidden',list.length>0);
+}
+function renderAll(){renderAttendance();renderStudents();renderTopics();renderReport()}
+function toast(msg,undo){const t=$('toast');t.textContent=msg;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.classList.remove('show')};t.appendChild(b)}t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),undo?6000:2200)}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));renderAll()});
+attGrade.onchange=attDate.onchange=renderAttendance;attSearch.oninput=filterRows;
+studentFilter.onchange=studentSearch.oninput=renderStudents;topicGradeFilter.onchange=renderTopics;
+reportGrade.onchange=reportMonth.onchange=refreshReport.onclick=renderReport;
+addStudentBtn.onclick=()=>{const name=studentName.value.trim(),grade=studentGrade.value,roll=studentRoll.value.trim();if(!name)return alert('Please enter the student name.');if(db.students.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.grade===grade))return alert('This student is already registered in this grade.');db.students.push({id:newId(),name,grade,roll});save();studentName.value=studentRoll.value='';renderAll();toast('Student added');studentName.focus()};
+saveTopicBtn.onclick=()=>{const text=topicInput.value.trim();if(!text)return alert('Please enter a topic.');db.topics.push({id:newId(),grade:attGrade.value,date:attDate.value,text});topicInput.value='';save();renderDateTopics();renderTopics();toast('Topic saved')};
+quickMark.onchange=()=>{const v=quickMark.value;if(!v)return;const k=key(attGrade.value,attDate.value),old={...db.attendance[k]};db.attendance[k]={...old};studentsFor(attGrade.value).forEach(s=>db.attendance[k][s.id]=v);save();quickMark.value='';renderAttendance();toast('Everyone marked '+v,()=>{db.attendance[k]=old;save();renderAttendance()})};
+studentName.onkeydown=studentRoll.onkeydown=e=>{if(e.key==='Enter')addStudentBtn.click()};topicInput.onkeydown=e=>{if(e.key==='Enter')saveTopicBtn.click()};
+function download(data,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+exportBtn.onclick=()=>download(JSON.stringify(db,null,2),'application/json',`attendance-backup-${today()}.json`);
+csvBtn.onclick=()=>{renderReport();const rows=[['Student','Present','Absent','Late','Attendance %'],...[...reportRows.rows].map(r=>[...r.cells].map(c=>c.textContent))];const csv=rows.map(r=>r.map(v=>'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"').join(',')).join('\n');download('\ufeff'+csv,'text/csv',`${reportGrade.value}-${reportMonth.value}.csv`)};
+importBtn.onclick=()=>importFile.click();
+importFile.onchange=()=>{const file=importFile.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.students)||!data.attendance||!Array.isArray(data.topics))throw Error();if(confirm('Importing will replace the data saved in this browser. Continue?')){db=data;save();renderAll();toast('Backup restored')}}catch(e){alert('This backup file is not valid.')}importFile.value=''};reader.readAsText(file)};
+window.addEventListener('storage',e=>{if(e.key===KEY){db=load();renderAll()}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+renderAll();
+</script>
+</body>
+</html>

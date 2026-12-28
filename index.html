@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanskriti School, Bhopal – Robotics & Skill Lab</title>
+<style>
+:root{--navy:#172D45;--white:#fff;--orange:#F28C28;--bg:#F5F7FA;--text:#252B35;--line:#d5dce5}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.15;color:var(--navy)}
+h1{font-size:clamp(2.4rem,5.5vw,4.3rem)}
+h2{font-size:clamp(1.8rem,3.5vw,2.7rem);margin-bottom:12px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.wrap{width:min(1160px,92%);margin:auto}
+section{padding:90px 0}
+.white{background:#fff}
+.head{max-width:680px;margin-bottom:40px}
+.btn{display:inline-block;border:2px solid var(--navy);border-radius:8px;padding:10px 22px;font:600 .95rem inherit;font-family:inherit;background:transparent;color:var(--navy);cursor:pointer;transition:.3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 20px #172d4530}
+.btn.fill{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+
+header{position:sticky;top:0;z-index:20;background:#fffffff2;border-bottom:1px solid var(--line);transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 24px #172d4520}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);line-height:1.25}
+.brand small{display:block;font-weight:400;font-size:.78rem}
+nav{display:flex;align-items:center;gap:22px;font-size:.93rem}
+nav a:not(.btn){border-bottom:2px solid transparent;transition:.3s}
+nav a:not(.btn):hover{border-color:var(--orange)}
+#menu{display:none;background:none;border:0;font-size:1.7rem;color:var(--navy);cursor:pointer}
+
+/* Image placeholders: the picture covers the label once its file exists */
+.ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,#eef1f5,#dde3eb);border:2px dashed #aab6c5;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--navy)}
+.ph::before{content:attr(data-i);font-size:2.4rem}
+.ph::after{content:attr(data-l);font-weight:600;font-size:.85rem;padding:0 8px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;z-index:1;transition:transform .6s,opacity .4s}
+.ph img.ok{opacity:1}
+.ph:hover img{transform:scale(1.07)}
+.logo{width:52px;flex:none;aspect-ratio:1;border-radius:50%}
+.logo::before{font-size:1.2rem}.logo::after{font-size:.55rem;line-height:1}
+.logo img{object-fit:contain;background:#fff}
+.logo:hover img{transform:none}
+
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 15%,#f28c2838,transparent 45%),#fff}
+.hero::before{content:"";position:absolute;inset:-60px;background-image:linear-gradient(#172d4510 1px,transparent 1px),linear-gradient(90deg,#172d4510 1px,transparent 1px);background-size:60px 60px;animation:grid 12s linear infinite}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.watermark{position:absolute;left:-3%;top:50%;width:min(680px,95vw);aspect-ratio:1;object-fit:contain;transform:translateY(-50%);opacity:.14;pointer-events:none;animation:breathe 8s ease-in-out infinite}
+.hero p{font-size:1.13rem;margin:20px 0 30px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.hero .wrap>div{animation:enter .9s both}
+.hero .wrap>div+div{animation-delay:.2s;position:relative;padding:36px}
+.orbit{position:absolute;inset:0;border:2px dashed #f28c2890;border-radius:50%;animation:spin 40s linear infinite}
+.hero .visual{aspect-ratio:1;border-radius:24px}
+.float{position:absolute;z-index:2;background:#fff;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:1.7rem;box-shadow:0 10px 25px #172d4530;animation:bob 5s ease-in-out infinite}
+
+.stats{background:var(--navy);color:#fff;padding:34px 0}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:12px}
+.stats b{display:block;font-size:2.5rem;color:var(--orange);line-height:1.2}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;transition:transform .35s,box-shadow .35s,border-color .35s}
+.card:hover{transform:translateY(-7px);box-shadow:0 18px 35px #172d4522;border-color:var(--orange)}
+.card .ph{width:100%;margin-bottom:16px}
+.card p{margin:8px 0 16px}.card .btn{margin-top:auto}
+.icon{font-size:2.4rem}
+.tag{font-size:.78rem;font-weight:600;background:#fdebd8;color:var(--navy);border-radius:20px;padding:2px 12px;margin-bottom:8px}
+
+.learn .icon{margin-top:-46px;position:relative;z-index:2;background:#fff;border-radius:14px;padding:0 10px;box-shadow:0 8px 20px #172d4530;font-size:2rem}
+.learn .ph{animation:drift 6s ease-in-out infinite}
+.learn:nth-child(2) .ph{animation-delay:-2s}.learn:nth-child(3) .ph{animation-delay:-4s}
+.learn .ph img{animation:zoom 12s ease-in-out infinite alternate}
+
+.marquee{overflow:hidden;padding:16px 0}
+.track{display:flex;width:max-content;animation:scroll 40s linear infinite}
+.marquee:hover .track,.marquee:focus-within .track,.marquee:focus .track{animation-play-state:paused}
+.track .ph{flex:none;width:clamp(240px,30vw,370px);margin-right:20px;box-shadow:0 10px 24px #172d4520}
+.gallery .track{animation-direction:reverse;animation-duration:48s}
+.gallery .track .ph{width:clamp(270px,38vw,480px);aspect-ratio:3/2}
+
+.cta{background:var(--navy);text-align:center;border-top:5px solid var(--orange)}
+.cta h2,.cta p{color:#fff}.cta p{max-width:560px;margin:0 auto 28px}
+footer{background:#0f2033;color:#dbe3ee;padding:50px 0 24px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+footer .brand{color:#fff}
+footer nav{flex-wrap:wrap}
+footer .copy{width:100%;border-top:1px solid #ffffff25;padding-top:18px;font-size:.85rem}
+
+dialog{margin:auto;width:min(460px,92%);border:0;border-top:6px solid var(--orange);border-radius:14px;padding:28px;color:var(--text)}
+dialog::backdrop{background:#0f2033b0}
+dialog p{margin:12px 0 20px}
+#top{position:fixed;right:18px;bottom:18px;z-index:15;width:48px;height:48px;border-radius:50%;border:2px solid var(--orange);background:var(--navy);color:#fff;font-size:1.3rem;cursor:pointer;opacity:0;visibility:hidden;transition:.3s}
+#top.show{opacity:1;visibility:visible}
+.js .reveal{opacity:0;translate:0 30px}
+.js .reveal.in{opacity:1;translate:0 0;transition:opacity .7s,translate .7s,transform .35s,box-shadow .35s}
+
+@keyframes grid{to{transform:translate(60px,60px)}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes bob{50%{transform:translateY(-16px)}}
+.course .ph,.machine .ph,.tech .ph{aspect-ratio:16/11}
+.ph{border-radius:14px}
+.ph:has(img.ok){border:0;box-shadow:0 8px 22px #172d4526}
+.ph img.ok{cursor:zoom-in}.course .ph img.ok{cursor:pointer}
+.marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.course h3{font-size:1.2rem}
+.monitor{display:flex;align-items:center;flex-wrap:wrap;gap:24px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:16px;padding:32px}
+.monitor>div{flex:1;min-width:220px}
+#view{width:auto;max-width:94vw;padding:12px;text-align:center}
+#view img{display:block;max-width:100%;max-height:75vh;margin:0 auto 12px;border-radius:8px}
+
+@keyframes scroll{to{transform:translateX(-50%)}}
+@keyframes drift{50%{translate:0 -7px}}
+@keyframes zoom{to{scale:1.1}}
+@keyframes breathe{50%{scale:1.05;opacity:.18}}
+@keyframes enter{from{opacity:0;translate:0 35px}}
+
+@media(max-width:1200px){
+#menu{display:block}
+header nav{position:absolute;top:76px;left:0;right:0;background:#fff;flex-direction:column;padding:20px;box-shadow:0 20px 25px #172d4525;max-height:calc(100vh - 76px);overflow:auto;opacity:0;visibility:hidden;translate:0 -10px;transition:.3s}
+header nav.open{opacity:1;visibility:visible;translate:0 0}
+.grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+section{padding:64px 0}
+.hero .wrap,.grid{grid-template-columns:1fr}
+.stats b{font-size:2rem}.stats{font-size:.82rem}
+}
+@media(max-width:480px){
+.wrap{width:90%}
+h1{font-size:2.15rem}
+.btns .btn,.monitor .btn{width:100%;text-align:center}
+.hero .wrap>div+div{padding:22px}
+.float{width:44px;height:44px;font-size:1.3rem}
+.track .ph,.gallery .track .ph{width:80vw;margin-right:12px}
+.monitor{padding:22px}
+.brand{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{animation:none!important;transition:none!important}
+.marquee{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home">
+      <figure class="ph logo" data-i="🏫" data-l="School Logo"><img src="assets/logo/school-logo.webp" alt="Sanskriti School logo"></figure>
+      <span>Sanskriti School<small>Robotics & Skill Lab</small></span>
+    </a>
+    <button id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav id="links">
+      <a href="#home">Home</a><a href="#about">About Lab</a><a href="#technologies">Technologies</a>
+      <a href="#machinery">Machinery</a><a href="#study">Study</a><a href="#gallery">Gallery</a>
+      <a href="student.html">Attendance</a>
+      <a class="btn fill" href="#about">Explore Our Lab</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <img class="watermark" src="assets/logo/school-logo.webp" alt="" onerror="this.remove()">
+  <div class="wrap">
+    <div>
+      <h1>Where Innovation Meets Imagination</h1>
+      <p>Discover the world of Robotics, Artificial Intelligence, Aero Modelling, Advanced Manufacturing and Emerging Technologies.</p>
+      <div class="btns"><a class="btn fill" href="#technologies">Explore Our Technologies</a><a class="btn" href="#about">Discover Our Lab</a></div>
+    </div>
+    <div>
+      <div class="orbit"></div>
+      <figure class="ph visual" data-i="🤖" data-l="Main Lab Visual"><img src="assets/hero/hero.webp" alt="Robotics and Skill Lab"></figure>
+      <span class="float" style="top:0;left:6%" aria-hidden="true">⚙️</span>
+      <span class="float" style="top:20%;right:0;animation-delay:-2s" aria-hidden="true">🚀</span>
+      <span class="float" style="bottom:0;left:20%;animation-delay:-3s" aria-hidden="true">🛰️</span>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div><b data-count=".tech">6</b>Technology areas</div>
+    <div><b data-count=".machine">9</b>Machines and fabrication tools</div>
+    <div><b data-count=".learn">3</b>Ways to learn</div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <div class="head reveal"><h2>A Space to Imagine, Create & Innovate</h2><p>Our Robotics & Skill Lab provides students with opportunities to explore modern technologies, develop practical skills, understand engineering concepts and transform creative ideas into real-world projects.</p></div>
+    <div class="grid">
+      <article class="card learn reveal"><figure class="ph" data-i="🔭" data-l="Explore Image"><img src="assets/about/explore.png" alt="Explore"></figure><span class="icon">🔭</span><h3>Explore</h3><p>Discover modern technologies.</p></article>
+      <article class="card learn reveal"><figure class="ph" data-i="🧪" data-l="Experiment Image"><img src="assets/about/experiment.jpg" alt="Experiment"></figure><span class="icon">🧪</span><h3>Experiment</h3><p>Learn through practical activities.</p></article>
+      <article class="card learn reveal"><figure class="ph" data-i="💡" data-l="Innovate Image"><img src="assets/about/innovate.jpg" alt="Innovate"></figure><span class="icon">💡</span><h3>Innovate</h3><p>Develop creative solutions.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="white" id="technologies">
+  <div class="wrap">
+    <div class="head reveal"><h2>Technologies We Explore</h2><p>Six fields that connect science, engineering and imagination.</p></div>
+    <div class="grid">
+      <article class="card tech reveal"><figure class="ph" data-i="🤖" data-l="Robotics Image"><img src="assets/technologies/robotics.jpg" alt="Robotics"></figure><h3>🤖 Robotics</h3><p>Introduction to robotics, robot construction, sensors, motors, controllers and automation.</p><button class="btn" data-more="A robot senses its surroundings, decides what to do and then acts. Sensors, controllers and motors handle these three jobs.">Explore More</button></article>
+      <article class="card tech reveal"><figure class="ph" data-i="🧠" data-l="Artificial Intelligence Image"><img src="assets/technologies/artificial-intelligence.jpg" alt="Artificial Intelligence"></figure><h3>🧠 Artificial Intelligence</h3><p>Introduction to AI, intelligent systems, machine learning concepts and practical AI applications.</p><button class="btn" data-more="In machine learning, a computer finds patterns in examples and uses them to make predictions, such as recognising objects in pictures.">Explore More</button></article>
+      <article class="card tech reveal"><figure class="ph" data-i="🛩️" data-l="Aero Modelling Image"><img src="assets/technologies/aerodynamics.jpg" alt="Aero Modelling"></figure><h3>🛩️ Aero Modelling</h3><p>Design, build and test model aircraft while learning about wings, balance, materials and flight control.</p><button class="btn" data-more="Aero modelling means making and flying model aircraft, from simple gliders to powered models. Wing shape and a correct centre of gravity are key to stable flight. Fly only in open, safe areas under supervision.">Explore More</button></article>
+      <article class="card tech reveal"><figure class="ph" data-i="🚀" data-l="Rocketry Image"><img src="assets/technologies/rocketry.avif" alt="Rocketry"></figure><h3>🚀 Rocketry</h3><p>Explore rocket science, propulsion concepts, flight principles and model rocketry.</p><button class="btn" data-more="A rocket pushes gas backwards and the gas pushes the rocket forwards, as described by Newton's third law. Fins and weight balance keep it stable.">Explore More</button></article>
+      <article class="card tech reveal"><figure class="ph" data-i="🚁" data-l="Drone Image"><img src="assets/technologies/drones.jpg" alt="Drones and UAV"></figure><h3>🚁 Drones & UAV</h3><p>Learn about drone technology, flight systems, aerial applications and basic drone concepts.</p><button class="btn" data-more="A quadcopter steers by changing the speed of its four rotors. A flight controller constantly adjusts them to keep it balanced.">Explore More</button></article>
+      <article class="card tech reveal"><figure class="ph" data-i="🔭" data-l="Astronomy Image"><img src="assets/technologies/astronomy.avif" alt="Astronomy and Space Science"></figure><h3>🔭 Astronomy & Space Science</h3><p>Explore planets, stars, celestial objects, telescopes and space observation.</p><button class="btn" data-more="Telescopes collect far more light than our eyes, revealing faint and distant objects. Never look at the Sun through one without a proper solar filter.">Explore More</button></article>
+    </div>
+  </div>
+</section>
+
+<section id="machinery">
+  <div class="wrap">
+    <div class="head reveal"><h2>Design. Build. Manufacture.</h2><p>Explore the machines and fabrication technologies available in our Skill Lab.</p></div>
+    <div class="grid">
+      <article class="card machine reveal"><figure class="ph" data-i="🪚" data-l="Jigsaw Machine Image"><img src="assets/machinery/jigsaw.avif" alt="Jigsaw machine"></figure><span class="tag">Cutting</span><h3>Jigsaw Machine</h3><p>Used for cutting different shapes and curves in suitable materials.</p><button class="btn" data-more="A narrow blade moves up and down to follow marked lines. Clamp the work, wear eye protection and use only under supervision.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="🔩" data-l="Milling Machine Image"><img src="assets/machinery/milling-machine.jpg" alt="Milling machine"></figure><span class="tag">Machining</span><h3>Milling Machine</h3><p>Used for shaping materials through a rotating cutting tool.</p><button class="btn" data-more="It can make flat surfaces, slots and holes. Secure the workpiece, wear eye protection and work under supervision.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="⚙️" data-l="Lathe Machine Image"><img src="assets/machinery/lathe-machine.jpg" alt="Lathe machine"></figure><span class="tag">Machining</span><h3>Lathe Machine</h3><p>Used to shape rotating materials into cylindrical components.</p><button class="btn" data-more="A cutting tool is moved against the spinning workpiece. Tie back hair, avoid loose clothing and gloves, and work under supervision.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="✂️" data-l="Foam Cutter Image"><img src="assets/machinery/foam-cutter.webp" alt="Foam cutter"></figure><span class="tag">Cutting</span><h3>Foam Cutter</h3><p>Used for cutting and shaping foam materials.</p><button class="btn" data-more="Useful for model wings and prototypes. Hot-wire cutters need good ventilation, suitable foam and care around the heated wire.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="🖨️" data-l="3D Printer Image"><img src="assets/machinery/3d-printer.jpg" alt="3D printer"></figure><span class="tag">Additive manufacturing</span><h3>3D Printer</h3><p>Creates three-dimensional objects layer by layer from digital designs.</p><button class="btn" data-more="A 3D model is sliced into thin layers, which the printer builds one at a time. Some parts of the printer become very hot.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="🔆" data-l="Laser Engraver Image"><img src="assets/machinery/laser-engraver.jpg" alt="Laser engraver"></figure><span class="tag">Engraving</span><h3>Laser Engraver</h3><p>Uses a focused laser to engrave designs and markings on compatible materials.</p><button class="btn" data-more="Use only approved materials, with fume extraction and laser protection, and never leave it running unattended. PVC must not be lasered.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="🎨" data-l="Sublimation Printer Image"><img src="assets/machinery/sublimation-printer.avif" alt="Sublimation printer"></figure><span class="tag">Printing</span><h3>Sublimation Printer</h3><p>Prints designs using sublimation ink for heat-transfer applications.</p><button class="btn" data-more="Designs are printed on transfer paper, then heat turns the dye into gas that bonds with polyester or specially coated surfaces.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="👕" data-l="T-Shirt Printing Image"><img src="assets/machinery/tshirt-printing.jpg" alt="T-shirt printing"></figure><span class="tag">Heat transfer</span><h3>T-Shirt Printing</h3><p>Used to transfer customized designs onto fabric.</p><button class="btn" data-more="A heat press applies temperature and pressure for a set time. The fabric and transfer type must match, and the hot plate needs care.">View Details</button></article>
+      <article class="card machine reveal"><figure class="ph" data-i="☕" data-l="Mug Printing Image"><img src="assets/machinery/mug-printing.jpg" alt="Mug printing"></figure><span class="tag">Heat transfer</span><h3>Mug Printing</h3><p>Used to transfer personalized designs onto suitable mugs.</p><button class="btn" data-more="A mug press wraps heat around a coated mug to transfer the design. Let the mug cool before handling it.">View Details</button></article>
+    </div>
+  </div>
+</section>
+
+<section class="white" id="study">
+  <div class="wrap">
+    <div class="head reveal"><h2>Study</h2><p>Choose a subject to open its learning page.</p></div>
+    <div class="grid">
+      <a class="card course reveal" href="robotics-ai.html"><figure class="ph" data-i="🤖" data-l="Robotics & AI"><img src="assets/technologies/robotics.jpg" alt=""></figure><h3>🤖 Robotics & AI</h3><p>Robots, sensors, coding and intelligent systems.</p><span class="btn">Start learning</span></a>
+      <a class="card course reveal" href="aero-modelling.html"><figure class="ph" data-i="🛩️" data-l="Aero Modelling"><img src="assets/technologies/aerodynamics.jpg" alt=""></figure><h3>🛩️ Aero Modelling</h3><p>Model aircraft design, building and flight basics.</p><span class="btn">Start learning</span></a>
+      <a class="card course reveal" href="rocketry.html"><figure class="ph" data-i="🚀" data-l="Rocketry"><img src="assets/technologies/rocketry.avif" alt=""></figure><h3>🚀 Rocketry</h3><p>Propulsion, stability and model rocket concepts.</p><span class="btn">Start learning</span></a>
+      <a class="card course reveal" href="fabrication.html"><figure class="ph" data-i="🖨️" data-l="3D Printing, Laser & Sublimation"><img src="assets/machinery/3d-printer.jpg" alt=""></figure><h3>🖨️ 3D Printing, Laser & Sublimation</h3><p>Turn digital designs into printed and engraved objects.</p><span class="btn">Start learning</span></a>
+      <a class="card course reveal" href="machinery-work.html"><figure class="ph" data-i="⚙️" data-l="Machinery Work"><img src="assets/machinery/lathe-machine.jpg" alt=""></figure><h3>⚙️ Machinery Work</h3><p>Safe use of the lathe, milling, jigsaw and cutting tools.</p><span class="btn">Start learning</span></a>
+      <a class="card course reveal" href="telescope.html"><figure class="ph" data-i="🔭" data-l="Telescope & Astronomy"><img src="assets/technologies/astronomy.avif" alt=""></figure><h3>🔭 Telescope & Astronomy</h3><p>Telescopes, sky observation and space science.</p><span class="btn">Start learning</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="students">
+  <div class="wrap">
+    <div class="monitor reveal">
+      <span class="icon" aria-hidden="true">📋</span>
+      <div><h2>Student Monitoring System</h2><p>Attendance and student data for the Robotics & Skill Lab.</p></div>
+      <a class="btn fill" href="student.html">Open Student Portal</a>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="head reveal"><h2>Laboratory Gallery</h2><p>A look around the spaces and tools of the lab.</p></div>
+    <div class="marquee gallery reveal" tabindex="0" aria-label="Lab Photos">
+      <div class="track">
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 1"><img src="assets/gallery/robotics-lab.jpeg" alt="Lab Photo 1"></figure>
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 2"><img src="assets/gallery/machinery.jpeg" alt="Lab Photo 2"></figure>
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 3"><img src="assets/gallery/3d-printing.jpeg" alt="Lab Photo 3"></figure>
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 4"><img src="assets/gallery/electronics.jpeg" alt="Lab Photo 4"></figure>
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 5"><img src="assets/gallery/aerodynamics.jpeg" alt="Lab Photo 5"></figure>
+        <figure class="ph" data-i="🖼️" data-l="Lab Photo 6"><img src="assets/gallery/rocketry.jpeg" alt="Lab Photo 6"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <h2>The Future Starts with Curiosity</h2>
+    <p>Explore technology, discover new possibilities and experience the excitement of hands-on innovation.</p>
+    <a class="btn fill" href="#about">Explore Our Lab</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">
+      <figure class="ph logo" data-i="🏫" data-l="School Logo"><img src="assets/logo/school-logo.webp" alt="Sanskriti School logo"></figure>
+      <span>Sanskriti School, Bhopal<small>Robotics & Skill Lab</small></span>
+    </div>
+    <p>Learn by building. Grow by asking why.</p>
+    <nav aria-label="Footer"><a href="#home">Home</a><a href="#about">About Lab</a><a href="#technologies">Technologies</a><a href="#machinery">Machinery</a><a href="#study">Study</a><a href="#gallery">Gallery</a></nav>
+    <p class="copy">© <span id="year">2026</span> Sanskriti School, Bhopal. All rights reserved.</p>
+  </div>
+</footer>
+
+<button id="top" aria-label="Back to top">↑</button>
+<dialog id="view"><img alt=""><form method="dialog"><button class="btn fill">Close</button></form></dialog>
+<dialog id="info"><h3></h3><p></p><form method="dialog"><button class="btn fill">Close</button></form></dialog>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Repeat the frames once so the scrolling loops without a gap
+if(!calm) $$('.track').forEach(t=>[...t.children].forEach(f=>{
+  const c=f.cloneNode(true); c.setAttribute('aria-hidden','true'); t.append(c);
+}));
+
+// Show a photo only if its file loads; otherwise the placeholder stays
+$$('.ph img').forEach(img=>{
+  const ok=()=>{
+    img.classList.add('ok');
+    if(!img.closest('.course,[aria-hidden],header,footer,.logo')) img.tabIndex=0;
+  };
+  if(img.complete&&img.naturalWidth) ok();
+  img.addEventListener('load',ok);
+});
+
+// Tap a photo to see it full size
+function zoom(e){
+  const i=e.target;
+  if(!i.matches('.ph img.ok')||i.closest('.course,.logo')) return;
+  $('#view img').src=i.src; $('#view img').alt=i.alt; $('#view').showModal();
+}
+addEventListener('click',zoom);
+addEventListener('keydown',e=>{if(e.key==='Enter')zoom(e)});
+
+// Mobile menu
+const menu=$('#menu'), links=$('#links');
+function setMenu(open){
+  links.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',open);
+  menu.setAttribute('aria-label',open?'Close menu':'Open menu');
+  menu.textContent=open?'✕':'☰';
+}
+menu.onclick=()=>setMenu(!links.classList.contains('open'));
+links.onclick=e=>{if(e.target.closest('a'))setMenu(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+// Sticky header shadow and back-to-top
+const onScroll=()=>{
+  $('header').classList.toggle('scrolled',scrollY>10);
+  $('#top').classList.toggle('show',scrollY>500);
+};
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+$('#top').onclick=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
+
+// Detail popup
+$$('[data-more]').forEach(b=>b.onclick=()=>{
+  $('#info h3').textContent=b.closest('.card').querySelector('h3').textContent;
+  $('#info p').textContent=b.dataset.more;
+  $('#info').showModal();
+});
+
+// Scroll reveal and animated statistics
+function count(el){
+  const end=$$(el.dataset.count).length;
+  if(calm){el.textContent=end;return}
+  let n=0; el.textContent=0;
+  const t=setInterval(()=>{el.textContent=++n;if(n>=end)clearInterval(t)},120);
+}
+if('IntersectionObserver' in window){
+  document.documentElement.classList.add('js');
+  const io=new IntersectionObserver(list=>list.forEach(e=>{
+    if(!e.isIntersecting)return;
+    e.target.dataset.count?count(e.target):e.target.classList.add('in');
+    io.unobserve(e.target);
+  }),{threshold:.1});
+  $$('.reveal,[data-count]').forEach(el=>io.observe(el));
+}
+$('#year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
