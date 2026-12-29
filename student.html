@@ -42,6 +42,17 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;
 </style>
 </head>
 <body>
+<div id="login" style="position:fixed;inset:0;z-index:8;background:var(--bg);display:grid;place-items:center;padding:18px;overflow:auto">
+ <form class="panel" id="loginForm" style="width:min(380px,100%)">
+  <h1>AI Lab Login</h1>
+  <p class="hint">Enter the username and password.</p>
+  <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+  <div class="field" style="margin:10px 0 16px"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button class="primary">Login</button>
+  <p class="hint" id="loginMsg" style="overflow-wrap:anywhere"></p>
+  <a class="hint" href="index.html">← Website</a>
+ </form>
+</div>
 <aside>
  <div class="brand"><div class="logo"><img src="assets/logo/school-logo.webp" alt="School logo" onerror="this.replaceWith('🏫')"></div><div><strong>Sanskriti School</strong><small>Robotics & Skill Lab</small></div></div>
  <nav class="tabs">
@@ -54,8 +65,8 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;
 </aside>
 <main>
  <div class="top">
-  <div><h1>Student Monitoring System</h1><div class="hint">Students, daily attendance and class topics for Grades 1 to 10</div></div>
-  <div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+  <div><h1>Student Monitoring System</h1><div class="hint">Students, daily attendance and class topics for Grades 1 to 9B</div></div>
+  <div class="actions"><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"><button class="secondary" id="logoutBtn">Logout</button></div>
  </div>
  <section id="attendance" class="view">
   <div class="panel"><div class="toolbar">
@@ -71,7 +82,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;
    <div class="stat" data-i="❔"><small>Not marked</small><strong id="unmarkedCount">0</strong></div>
   </div>
   <div class="panel">
-   <div class="row-end"><div><strong id="attendanceHeading">Attendance</strong><div class="hint">Choose Present, Absent or Late for each student.</div></div><span class="pill">Saved automatically</span></div>
+   <div class="row-end"><div><strong id="attendanceHeading">Attendance</strong><div class="hint">Choose Present, Absent or Late for each student.</div></div><span class="pill" id="syncState">Saved automatically</span></div>
    <div class="hint" id="progressText"></div><div class="meter"><i id="progressBar"></i></div>
    <input id="attSearch" placeholder="Search a student by name or roll number" aria-label="Search student">
    <div class="table-wrap cards"><table><thead><tr><th>#</th><th>Student name</th><th>Attendance status</th></tr></thead><tbody id="attendanceRows"></tbody></table></div>
@@ -113,32 +124,43 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;
    <div id="reportEmpty" class="empty">No students in this grade yet.</div>
   </div>
  </section>
- <p class="hint" style="text-align:center">Data is saved only in this browser on this device. Export a backup regularly.</p>
+ <p class="hint" style="text-align:center">Data is saved in this browser, and backup copies are sent to Firebase.</p>
 </main>
 <div id="toast" role="status"></div>
 <script>
 const KEY='teacherAttendanceManager_v1';
 const $=id=>document.getElementById(id);
 const grades=Array.from({length:10},(_,i)=>`Grade ${i+1}`);
+const label=g=>({'Grade 9':'Grade 9A','Grade 10':'Grade 9B'})[g]||g;
 const fresh=()=>({students:[],attendance:{},topics:[]});
 let db=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){try{localStorage.setItem(KEY+'_damaged',localStorage.getItem(KEY))}catch(_){}return fresh()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Data could not be saved. Export a backup now.')}}
+function load(){const raw=localStorage.getItem(KEY)||localStorage.getItem(KEY+'_uploaded');try{return JSON.parse(raw)||fresh()}catch(e){localStorage.setItem(KEY+'_damaged',raw);return fresh()}}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+const clean=id=>String(id);
 const newId=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+// Saves every change in this browser, then sends a backup copy to Firebase
+function write(changes){
+ Object.entries(changes).forEach(([path,val])=>{
+  const [top,a,b]=path.split('/');
+  if(top==='attendance'){const r=db.attendance[a]??={};val===null?delete r[b]:r[b]=val}
+  else{db[top]=db[top].filter(x=>x.id!==a);if(val)db[top].push({...val,id:a})}
+ });
+ try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'_pending','1')}catch(e){alert('Data could not be saved. Export a backup now.')}
+ renderAll();scheduleBackup();return Promise.resolve(true);
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const key=(g,d)=>`${g}|${d}`;
 const studentsFor=g=>db.students.filter(s=>s.grade===g).sort((a,b)=>a.name.localeCompare(b.name));
 const who=s=>`<strong class="who" data-a="${esc([...s.name][0].toUpperCase())}">${esc(s.name)}</strong>`;
-['attGrade','studentGrade','studentFilter','topicGradeFilter','reportGrade'].forEach(id=>$(id).innerHTML=(id==='studentFilter'?'<option value="all">All grades</option>':'')+grades.map(g=>`<option>${g}</option>`).join(''));
+['attGrade','studentGrade','studentFilter','topicGradeFilter','reportGrade'].forEach(id=>$(id).innerHTML=(id==='studentFilter'?'<option value="all">All grades</option>':'')+grades.map(g=>`<option value="${g}">${label(g)}</option>`).join(''));
 attDate.value=today();reportMonth.value=today().slice(0,7);
 
 function renderAttendance(){
  const g=attGrade.value,k=key(g,attDate.value),list=studentsFor(g),rec=db.attendance[k]||{};
- attendanceHeading.textContent=`${g} attendance, ${attDate.value}`;
+ attendanceHeading.textContent=`${label(g)} attendance, ${attDate.value}`;
  attendanceEmpty.classList.toggle('hidden',list.length>0);
  attendanceRows.innerHTML=list.map((s,i)=>`<tr><td>${i+1}</td><td>${who(s)}${s.roll?`<span class="sub">Roll: ${esc(s.roll)}</span>`:''}</td><td><div class="status">${['present','absent','late'].map(x=>`<button class="${x} ${rec[s.id]===x?'selected':''}" data-id="${esc(s.id)}" data-status="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></td></tr>`).join('');
- attendanceRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{db.attendance[k]??={};db.attendance[k][b.dataset.id]=b.dataset.status;save();renderAttendance()});
+ attendanceRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{write({[`attendance/${k}/${b.dataset.id}`]:b.dataset.status})});
  const vals=list.map(s=>rec[s.id]||''),count=v=>vals.filter(x=>x===v).length,done=list.length-count('');
  totalCount.textContent=list.length;presentCount.textContent=count('present');absentCount.textContent=count('absent');lateCount.textContent=count('late');unmarkedCount.textContent=count('');
  progressBar.style.width=(list.length?done/list.length*100:0)+'%';progressText.textContent=`${done} of ${list.length} students marked`;
@@ -146,17 +168,17 @@ function renderAttendance(){
 }
 function filterRows(){const q=attSearch.value.trim().toLowerCase();[...attendanceRows.rows].forEach(r=>r.classList.toggle('hidden',!r.cells[1].textContent.toLowerCase().includes(q)))}
 function topicList(el,list){
- el.innerHTML=list.map(t=>`<div class="topic-item"><div><strong>${esc(t.text)}</strong><small>${esc(t.date)}, ${esc(t.grade)}</small></div><button class="danger" data-topic="${esc(t.id)}">Delete</button></div>`).join('');
- el.querySelectorAll('button').forEach(b=>b.onclick=()=>{db.topics=db.topics.filter(t=>t.id!==b.dataset.topic);save();renderTopics();renderDateTopics()});
+ el.innerHTML=list.map(t=>`<div class="topic-item"><div><strong>${esc(t.text)}</strong><small>${esc(t.date)}, ${esc(label(t.grade))}</small></div><button class="danger" data-topic="${esc(t.id)}">Delete</button></div>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{write({[`topics/${b.dataset.topic}`]:null})});
 }
 function renderDateTopics(){const list=db.topics.filter(t=>t.grade===attGrade.value&&t.date===attDate.value);topicList(dateTopics,list);if(!list.length)dateTopics.innerHTML='<div class="hint">No topic saved for this class and date yet.</div>'}
 function renderTopics(){const list=db.topics.filter(t=>t.grade===topicGradeFilter.value).sort((a,b)=>b.date.localeCompare(a.date));topicList(allTopics,list);topicsEmpty.classList.toggle('hidden',list.length>0)}
 function renderStudents(){
  const f=studentFilter.value,q=studentSearch.value.trim().toLowerCase();
  const list=db.students.filter(s=>(f==='all'||s.grade===f)&&`${s.name} ${s.roll}`.toLowerCase().includes(q));
- studentRows.innerHTML=list.map(s=>`<tr><td>${who(s)}</td><td>${esc(s.grade)}</td><td>${esc(s.roll||'—')}</td><td><button class="danger" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('');
+ studentRows.innerHTML=list.map(s=>`<tr><td>${who(s)}</td><td>${esc(label(s.grade))}</td><td>${esc(s.roll||'—')}</td><td><button class="danger" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('');
  studentEmpty.classList.toggle('hidden',list.length>0);studentTotal.textContent=`${db.students.length} students`;
- studentRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=db.students.find(x=>x.id===b.dataset.delete);if(!confirm(`Delete ${s.name}? Their attendance history will also be removed.`))return;db.students=db.students.filter(x=>x.id!==s.id);Object.values(db.attendance).forEach(r=>delete r[s.id]);save();renderAll()});
+ studentRows.querySelectorAll('button').forEach(b=>b.onclick=()=>{const s=db.students.find(x=>x.id===b.dataset.delete);if(!confirm(`Delete ${s.name}? Their attendance history will also be removed.`))return;const ch={[`students/${s.id}`]:null};Object.entries(db.attendance).forEach(([k,r])=>{if(r[s.id])ch[`attendance/${k}/${s.id}`]=null});write(ch)});
 }
 function renderReport(){
  const g=reportGrade.value,m=reportMonth.value,list=m?studentsFor(g):[];
@@ -170,17 +192,48 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 attGrade.onchange=attDate.onchange=renderAttendance;attSearch.oninput=filterRows;
 studentFilter.onchange=studentSearch.oninput=renderStudents;topicGradeFilter.onchange=renderTopics;
 reportGrade.onchange=reportMonth.onchange=refreshReport.onclick=renderReport;
-addStudentBtn.onclick=()=>{const name=studentName.value.trim(),grade=studentGrade.value,roll=studentRoll.value.trim();if(!name)return alert('Please enter the student name.');if(db.students.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.grade===grade))return alert('This student is already registered in this grade.');db.students.push({id:newId(),name,grade,roll});save();studentName.value=studentRoll.value='';renderAll();toast('Student added');studentName.focus()};
-saveTopicBtn.onclick=()=>{const text=topicInput.value.trim();if(!text)return alert('Please enter a topic.');db.topics.push({id:newId(),grade:attGrade.value,date:attDate.value,text});topicInput.value='';save();renderDateTopics();renderTopics();toast('Topic saved')};
-quickMark.onchange=()=>{const v=quickMark.value;if(!v)return;const k=key(attGrade.value,attDate.value),old={...db.attendance[k]};db.attendance[k]={...old};studentsFor(attGrade.value).forEach(s=>db.attendance[k][s.id]=v);save();quickMark.value='';renderAttendance();toast('Everyone marked '+v,()=>{db.attendance[k]=old;save();renderAttendance()})};
+addStudentBtn.onclick=()=>{const name=studentName.value.trim(),grade=studentGrade.value,roll=studentRoll.value.trim();if(!name)return alert('Please enter the student name.');if(db.students.some(s=>s.name.toLowerCase()===name.toLowerCase()&&s.grade===grade))return alert('This student is already registered in this grade.');write({[`students/${newId()}`]:{name,grade,roll}});studentName.value=studentRoll.value='';toast('Student added');studentName.focus()};
+saveTopicBtn.onclick=()=>{const text=topicInput.value.trim();if(!text)return alert('Please enter a topic.');write({[`topics/${newId()}`]:{grade:attGrade.value,date:attDate.value,text}});topicInput.value='';toast('Topic saved')};
+quickMark.onchange=()=>{const v=quickMark.value;if(!v)return;const k=key(attGrade.value,attDate.value),old={...db.attendance[k]},mark={},undo={};studentsFor(attGrade.value).forEach(s=>{const path=`attendance/${k}/${s.id}`;mark[path]=v;undo[path]=old[s.id]||null});quickMark.value='';write(mark);toast('Everyone marked '+v,()=>write(undo))};
 studentName.onkeydown=studentRoll.onkeydown=e=>{if(e.key==='Enter')addStudentBtn.click()};topicInput.onkeydown=e=>{if(e.key==='Enter')saveTopicBtn.click()};
 function download(data,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 exportBtn.onclick=()=>download(JSON.stringify(db,null,2),'application/json',`attendance-backup-${today()}.json`);
-csvBtn.onclick=()=>{renderReport();const rows=[['Student','Present','Absent','Late','Attendance %'],...[...reportRows.rows].map(r=>[...r.cells].map(c=>c.textContent))];const csv=rows.map(r=>r.map(v=>'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"').join(',')).join('\n');download('\ufeff'+csv,'text/csv',`${reportGrade.value}-${reportMonth.value}.csv`)};
+csvBtn.onclick=()=>{renderReport();const rows=[['Student','Present','Absent','Late','Attendance %'],...[...reportRows.rows].map(r=>[...r.cells].map(c=>c.textContent))];const csv=rows.map(r=>r.map(v=>'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"').join(',')).join('\n');download('\ufeff'+csv,'text/csv',`${label(reportGrade.value)}-${reportMonth.value}.csv`)};
 importBtn.onclick=()=>importFile.click();
-importFile.onchange=()=>{const file=importFile.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.students)||!data.attendance||!Array.isArray(data.topics))throw Error();if(confirm('Importing will replace the data saved in this browser. Continue?')){db=data;save();renderAll();toast('Backup restored')}}catch(e){alert('This backup file is not valid.')}importFile.value=''};reader.readAsText(file)};
-window.addEventListener('storage',e=>{if(e.key===KEY){db=load();renderAll()}});
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+importFile.onchange=()=>{const file=importFile.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(typeof data.data==='string')data=JSON.parse(data.data);if(!Array.isArray(data.students)||!data.attendance||!Array.isArray(data.topics))throw Error();if(confirm('Add the records from this backup? Existing records are kept.'))write(merge(data)).then(ok=>ok&&toast('Backup imported'))}catch(e){alert('This backup file is not valid.')}importFile.value=''};reader.readAsText(file)};
+// Adds old or backup data without overwriting what is already online
+function merge(data){
+ const ch={},ids={};
+ data.students.forEach(s=>{const m=db.students.find(x=>x.id===clean(s.id))||db.students.find(x=>x.grade===s.grade&&x.name.toLowerCase()===s.name.toLowerCase());const id=ids[s.id]=m?m.id:clean(s.id);if(!m)ch[`students/${id}`]={name:s.name,grade:s.grade,roll:s.roll||''}});
+ Object.entries(data.attendance).forEach(([k,r])=>{if(!/^Grade \d+\|\d{4}-\d\d-\d\d$/.test(k))return;Object.entries(r).forEach(([sid,v])=>{const id=ids[sid];if(id&&!db.attendance[k]?.[id]&&['present','absent','late'].includes(v))ch[`attendance/${k}/${id}`]=v})});
+ data.topics.forEach(t=>{if(!db.topics.some(x=>x.id===clean(t.id)))ch[`topics/${clean(t.id)}`]={grade:t.grade,date:t.date,text:t.text}});
+ return ch;
+}
+// Firebase backup: each backup is a new entry, so older copies are never overwritten
+const BACKUP_URL='https://sanskriti-school-d81c7-default-rtdb.asia-southeast1.firebasedatabase.app/attendanceBackups.json';
+let timer;
+function scheduleBackup(){syncState.textContent='Backup pending…';clearTimeout(timer);timer=setTimeout(sendBackup,10000)}
+async function sendBackup(){
+ if(!localStorage.getItem(KEY+'_pending'))return;
+ const data=JSON.stringify(db);
+ try{
+  const res=await fetch(BACKUP_URL,{method:'POST',body:JSON.stringify({time:new Date().toLocaleString(),data})});
+  if(!res.ok)throw Error(res.status);
+  if(data===JSON.stringify(db))localStorage.removeItem(KEY+'_pending');
+  syncState.textContent='Backed up to Firebase';
+ }catch(e){syncState.textContent='Backup failed ('+e.message+')'}
+}
+addEventListener('online',sendBackup);
+
+// Simple screen lock
+loginForm.onsubmit=e=>{
+ e.preventDefault();
+ if(username.value.trim().toLowerCase()!=='ultima'||password.value!=='9131'){loginMsg.textContent='Wrong username or password.';return}
+ password.value='';login.classList.add('hidden');
+ // Send existing data the first time
+ if((db.students.length||db.topics.length)&&syncState.textContent!=='Backed up to Firebase'){localStorage.setItem(KEY+'_pending','1');sendBackup()}
+};
+logoutBtn.onclick=()=>location.reload();
 renderAll();
 </script>
 </body>
