@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Activities – Sanskriti School</title>
+<style>
+:root{--navy:#172D45;--orange:#F28C28;--bg:#F5F7FA;--text:#252B35}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+header{position:sticky;top:0;z-index:5;background:#fffffff2;box-shadow:0 4px 18px #172d4518;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4%}
+.brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-weight:700}.brand img{width:46px;height:46px;object-fit:contain}
+a.btn,button{border:2px solid var(--orange);background:var(--orange);color:var(--navy);border-radius:8px;padding:8px 18px;font:600 14px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.hero{background:radial-gradient(circle at 80% 0,#f28c2855,transparent 45%),var(--navy);color:#fff;text-align:center;padding:64px 5%;animation:up .8s both}
+h1{font:700 clamp(2rem,5vw,3.4rem)/1.15 "Trebuchet MS",sans-serif}
+.strip{overflow:hidden;padding:26px 0}.track{display:flex;width:max-content;animation:slide 45s linear infinite}.strip:hover .track{animation-play-state:paused}
+.track img{height:210px;width:300px;object-fit:cover;border-radius:16px;margin-right:18px;cursor:zoom-in}
+.wall{display:flex;align-items:flex-start;gap:18px;width:min(1200px,92%);margin:20px auto}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+figure{position:relative;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 26px #172d4522;cursor:zoom-in;animation:up .7s both;transition:translate .3s}
+figure:hover{translate:0 -6px}figure img{display:block;width:100%;height:auto;transition:scale .6s}figure:hover img{scale:1.07}
+figcaption{position:absolute;inset:auto 0 0;padding:36px 14px 12px;background:linear-gradient(transparent,#0f2033ee);color:#fff;font-weight:600;overflow-wrap:anywhere}
+figcaption small{display:block;font-weight:400;opacity:.8}
+#status{text-align:center;padding:20px}#more{display:block;margin:0 auto 40px}
+dialog{margin:auto;max-width:94vw;border:0;border-radius:14px;padding:12px;text-align:center}dialog::backdrop{background:#0f2033d0}
+dialog img{display:block;max-width:100%;max-height:74vh;margin:auto;border-radius:8px}dialog p{margin:8px}
+[hidden]{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(34px) scale(.96)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media(max-width:480px){.brand span{font-size:13px}.track img{width:75vw;height:200px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.strip{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="assets/logo/school-logo.webp" alt="" onerror="this.remove()"><span>Sanskriti School<br>Robotics & Skill Lab</span></div><a class="btn" href="index.html">← Website</a></header>
+<div class="hero"><h1>Lab Activities</h1><p>Moments of making, testing and learning from our classes.</p></div>
+<div class="strip" hidden><div class="track"></div></div>
+<div class="wall"></div>
+<p id="status" role="status">Loading photos…</p>
+<dialog><img alt=""><p></p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const items=[];let all=[],cols=[],heights=[];
+function open_(a){$('dialog img').src=a.img;$('dialog img').alt=a.title;$('dialog p').textContent=a.title;$('dialog').showModal()}
+function place(a,i){
+ const f=document.createElement('figure'),img=new Image(),cap=document.createElement('figcaption'),d=document.createElement('small');
+ img.src=a.img;img.alt=a.title||'Lab activity';img.width=a.w;img.height=a.h;cap.textContent=a.title;d.textContent=a.date;cap.append(d);
+ f.append(img);if(a.title)f.append(cap);f.tabIndex=0;f.style.animationDelay=(i%12)*.08+'s';
+ f.onclick=()=>open_(a);f.onkeydown=e=>{if(e.key==='Enter')open_(a)};
+ const n=heights.indexOf(Math.min(...heights));cols[n].append(f);heights[n]+=a.h/a.w;
+}
+// Columns follow the screen width; each photo goes into the shortest one
+function layout(){
+ const n=innerWidth<560?1:innerWidth<900?2:innerWidth<1250?3:4;
+ if(n===cols.length)return;
+ cols=Array.from({length:n},()=>Object.assign(document.createElement('div'),{className:'col'}));
+ heights=Array(n).fill(0);$('.wall').replaceChildren(...cols);items.forEach(place);
+}
+function strip(){
+ const latest=items.slice(0,8);if(latest.length<4)return;
+ $('.strip').hidden=false;
+ (calm?latest:[...latest,...latest]).forEach(a=>{const i=new Image();i.src=a.img;i.alt=a.title;i.onclick=()=>open_(a);$('.track').append(i)});
+}
+// Reads assets/activity/1.jpg, 2.jpg, 3.jpg ... added by hand
+const types=['png','jpg','jpeg','avif','webp','PNG','JPG','JPEG','AVIF','WEBP'];
+const tryImage=src=>new Promise(done=>{const i=new Image();i.onload=()=>done({img:src,w:i.naturalWidth,h:i.naturalHeight,title:'',date:''});i.onerror=()=>done(null);i.src=src});
+async function find(n){
+ for(const t of types){const a=await tryImage(`assets/activity/${n}.${t}`);if(a)return a}
+ return null;
+}
+async function start(){
+ let n=1,missing=0;
+ // Looks at 6 numbers at once; stops after 6 missing numbers in a row
+ while(missing<6){
+  const group=await Promise.all([0,1,2,3,4,5].map(k=>find(n+k)));n+=6;
+  group.forEach(a=>{if(!a){missing++;return}missing=0;items.push(a);place(a,items.length-1)});
+  if(items.length)$('#status').textContent='';
+ }
+ // The highest numbers are the newest, so they go in the sliding strip
+ const order=[...items];items.reverse();strip();items.splice(0,items.length,...order);
+ if(!items.length)$('#status').textContent='No activity photos yet.';
+}
+layout();addEventListener('resize',layout);
+start();
+</script>
+</body>
+</html>
