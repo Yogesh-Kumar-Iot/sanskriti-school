@@ -116,10 +116,22 @@ dialog p{margin:12px 0 20px}
 @keyframes breathe{50%{scale:1.05;opacity:.18}}
 @keyframes enter{from{opacity:0;translate:0 35px}}
 
-@media(max-width:1200px){
+/* Interactive navbar */
+header nav{gap:2px;font-size:.9rem;white-space:nowrap}
+header nav a:not(.btn){position:relative;border:0;border-radius:30px;padding:7px 10px;transition:background .25s,color .25s,translate .25s}
+header nav a:not(.btn)::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;background:var(--orange);transform:scaleX(0);transition:transform .3s}
+header nav a:not(.btn):hover{background:#fdebd8;translate:0 -2px}
+header nav a:not(.btn).current{background:var(--navy);color:#fff}
+header nav a:not(.btn):hover::after,header nav a.current::after{transform:scaleX(1)}
+header nav a:active{scale:.95}
+header nav .btn{margin-left:8px;padding:8px 16px}
+
+@media(max-width:1240px){
 #menu{display:block}
 header nav{position:absolute;top:76px;left:0;right:0;background:#fff;flex-direction:column;padding:20px;box-shadow:0 20px 25px #172d4525;max-height:calc(100vh - 76px);overflow:auto;opacity:0;visibility:hidden;translate:0 -10px;transition:.3s}
 header nav.open{opacity:1;visibility:visible;translate:0 0}
+}
+@media(max-width:1200px){
 .grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:760px){
@@ -156,6 +168,7 @@ html{scroll-behavior:auto}
     <nav id="links">
       <a href="#home">Home</a><a href="#about">About Lab</a><a href="#technologies">Technologies</a>
       <a href="#machinery">Machinery</a><a href="#study">Study</a><a href="#gallery">Gallery</a>
+      <a href="activities.html">Activities</a>
       <a href="student.html">Attendance</a>
       <a class="btn fill" href="#about">Explore Our Lab</a>
     </nav>
@@ -335,6 +348,14 @@ function setMenu(open){
 menu.onclick=()=>setMenu(!links.classList.contains('open'));
 links.onclick=e=>{if(e.target.closest('a'))setMenu(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+
+// Highlight the navbar link of the section on screen
+function markCurrent(){
+  let id='home';
+  $$('main section[id]').forEach(x=>{if(x.getBoundingClientRect().top<=120) id=x.id});
+  $$('#links a:not(.btn)').forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+id));
+}
+addEventListener('scroll',markCurrent,{passive:true}); markCurrent();
 
 // Sticky header shadow and back-to-top
 const onScroll=()=>{
